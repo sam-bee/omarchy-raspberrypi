@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "disabledPlugins": [
+    "omarchy.battery"
+  ],
+  "bar": {
+    "position": "top",
+    "transparent": false,
+    "centerAnchor": "omarchy.clock",
+    "layout": {
+      "left": [
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "center": [
+        {
+          "id": "omarchy.indicators"
+        },
+        {
+          "id": "omarchy.clock",
+          "format": "HH:mm"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.tray"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.audio"
+        }
+      ]
+    }
+  },
+  "plugins": [],
+  "idle": {
+    "screensaver": 150,
+    "lock": 300
+  }
+}

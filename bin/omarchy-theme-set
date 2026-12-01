@@ -259,10 +259,10 @@ set_theme_background() {
     return
   fi
   new_background_snapshot=""
-  if [[ -n $PREPARED_BACKGROUND_SNAPSHOT && $PREPARED_BACKGROUND == "$new_background" ]]; then
+  if [[ -n ${PREPARED_BACKGROUND_SNAPSHOT:-} && ${PREPARED_BACKGROUND:-} == "$new_background" ]]; then
     new_background_snapshot="$PREPARED_BACKGROUND_SNAPSHOT"
   else
-    [[ -z $PREPARED_BACKGROUND_SNAPSHOT ]] || rm -f "$PREPARED_BACKGROUND_SNAPSHOT"
+    [[ -z ${PREPARED_BACKGROUND_SNAPSHOT:-} ]] || rm -f "$PREPARED_BACKGROUND_SNAPSHOT"
     if [[ $BACKGROUND_TRANSITION_SNAPSHOTS == "true" ]]; then
       new_background_snapshot=$(snapshot_background_path "$new_background" "next")
     fi

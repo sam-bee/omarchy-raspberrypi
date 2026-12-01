@@ -35,11 +35,42 @@ ShellRoot {
   readonly property string firstPartyPluginsDir: shellPath + "/plugins"
   readonly property string defaultsPath: omarchyPath + "/config/omarchy/shell.json"
   readonly property string userConfigPath: home + "/.config/omarchy/shell.json"
+  readonly property bool piMinimalSession: Quickshell.env("OMARCHY_PI_MINIMAL_SESSION") === "1"
+
+  // A FileView may load shell.json after the first plugin scan. Keep the Pi's
+  // initial bar bounded even before the user file is available. This mirrors
+  // the Pi session's normal desktop indicators while leaving battery disabled.
+  readonly property var piMinimalShellConfig: ({
+    version: 1,
+    disabledPlugins: [
+      "omarchy.battery"
+    ],
+    bar: {
+      position: "top",
+      transparent: false,
+      centerAnchor: "omarchy.clock",
+      layout: {
+        left: [{ id: "omarchy.workspaces" }],
+        center: [
+          { id: "omarchy.indicators" },
+          { id: "omarchy.clock", format: "HH:mm" },
+          { id: "omarchy.keyboard-layout" }
+        ],
+        right: [
+          { id: "omarchy.tray" },
+          { id: "omarchy.bluetooth" },
+          { id: "omarchy.network" },
+          { id: "omarchy.audio" }
+        ]
+      }
+    },
+    plugins: []
+  })
 
   // Bundled fallback so the shell can start even when the default shell.json is
   // missing or unreadable. The bar config here mirrors the on-disk defaults
   // closely enough to render a usable bar; not authoritative.
-  readonly property var builtinShellConfig: ({
+  readonly property var builtinShellConfig: piMinimalSession ? piMinimalShellConfig : ({
     version: 1,
     idle: {
       screensaver: 150,
@@ -98,6 +129,11 @@ ShellRoot {
   }
 
   function loadDefaults(raw) {
+    if (piMinimalSession) {
+      defaultsConfig = piMinimalShellConfig
+      applyShellConfig()
+      return
+    }
     var text = String(raw || "").trim()
     if (!text) {
       defaultsConfig = builtinShellConfig
@@ -134,6 +170,7 @@ ShellRoot {
   FileView {
     id: defaultsFile
     path: shell.defaultsPath
+    blockLoading: true
     watchChanges: true
     printErrors: false
     onLoaded: shell.loadDefaults(text())
@@ -147,6 +184,7 @@ ShellRoot {
   FileView {
     id: userConfigFile
     path: shell.userConfigPath
+    blockLoading: true
     watchChanges: true
     atomicWrites: true
     printErrors: false
@@ -156,6 +194,8 @@ ShellRoot {
   }
 
   Component.onCompleted: {
+    // Resolve configuration before discovery can start services that the user disabled.
+    shell.loadDefaults(defaultsFile.text())
     console.log("omarchy-shell paths",
       "omarchyPath=" + shell.omarchyPath,
       "shellDir=" + Quickshell.shellDir,
@@ -980,6 +1020,12 @@ ShellRoot {
   }
 
   function _syncServices() {
+    // Minimal Pi mode has a deliberately small service allowlist. The static
+    // background renderer reads the already-selected image link and has no
+    // compositor or device side effects. Notifications are part of the
+    // everyday desktop surface and only own the per-user notification bus and
+    // overlay; all other first-party services stay gated even if discovery
+    // wins the race with shell.json loading.
     if (!pluginRegistry || !pluginRegistry.installedPlugins) return
     var plugins = pluginRegistry.installedPlugins
     for (var id in plugins) {
@@ -987,6 +1033,7 @@ ShellRoot {
       if (!m) continue
       if (!Array.isArray(m.kinds) || m.kinds.indexOf("service") === -1) continue
       if (!m.entryPoints || !m.entryPoints.service) continue
+      if (!shell.piMinimalServiceAllowed(id, m)) continue
       if (!pluginRegistry.isEnabled(id)) continue
       var authenticationService = shell.isAuthenticationService(m, id)
       if (_services[id]) {
@@ -1026,7 +1073,7 @@ ShellRoot {
         && stillThere.kinds.indexOf("service") !== -1
         && stillThere.entryPoints && stillThere.entryPoints.service
       var stillEnabled = stillThere && pluginRegistry.isEnabled(existingId)
-      if (stillService && stillEnabled) continue
+      if (stillService && stillEnabled && shell.piMinimalServiceAllowed(existingId, stillThere)) continue
       var inst = _services[existingId]
       if (inst && typeof inst.destroy === "function") inst.destroy()
       var next = ({})
@@ -1045,9 +1092,23 @@ ShellRoot {
         && authenticationManifest.entryPoints
         && authenticationManifest.entryPoints.service
       if (stillAuthenticationService && pluginRegistry.isEnabled(authenticationId)
+          && shell.piMinimalServiceAllowed(authenticationId, authenticationManifest)
           && shell.isAuthenticationService(authenticationManifest, authenticationId)) continue
       AuthServiceStore.destroy(authenticationId)
     }
+  }
+
+  function piMinimalServiceAllowed(pluginId, manifest) {
+    if (!piMinimalSession) return true
+    var id = String(pluginId || "")
+    // These services are the upstream desktop surfaces. The idle service
+    // probes the optional terminal screensaver and safely falls through to
+    // the lock timer when ttfx is unavailable; the lock service gates itself
+    // on the reviewed password PAM file.
+    return (id === "omarchy.background" || id === "omarchy.notifications"
+      || id === "omarchy.media" || id === "omarchy.nightlight" || id === "omarchy.polkit"
+      || id === "omarchy.idle" || id === "omarchy.lock")
+      && !!manifest && manifest.__isFirstParty === true
   }
 
   function serviceKeepLoaded(pluginId) {

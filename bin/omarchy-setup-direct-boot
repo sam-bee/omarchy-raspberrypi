@@ -3,11 +3,8 @@
 # omarchy:summary=Add or remove an EFI boot entry for the Omarchy UKI, allowing the system to boot directly
 # omarchy:requires-sudo=true
 
-# Apple Silicon boots m1n1, then U-Boot, which finds the bootloader on its own
-# and creates its boot entries itself, so there is no direct-boot entry to add
-# or remove.
-if omarchy-hw-aarch64-apple; then
-  echo "Error: Direct boot is not supported on Apple Silicon: U-Boot finds the bootloader itself" >&2
+if [[ $(uname -m) != "x86_64" ]]; then
+  echo "This command is not supported on ARM or other non-x86 platforms; use omarchy-install-plan for the ARM64 plan-only preview." >&2
   exit 1
 fi
 

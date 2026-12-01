@@ -1,4 +1,7 @@
-require("default.hypr.startup-cursor")
+-- Pi sessions reveal the shell after their splash and monitor setup.
+if _G.omarchy_autostart_minimal ~= true then
+  require("default.hypr.startup-cursor")
+end
 
 hl.on("hyprland.start", function()
   -- Applications inherit the user's cursor; only the compositor starts blank.
@@ -9,7 +12,18 @@ hl.on("hyprland.start", function()
 
   -- Slow app launch fix -- set systemd and D-Bus activation vars before
   -- starting session services.
+  if _G.omarchy_autostart_minimal == true then
+    hl.exec_cmd("systemctl --user import-environment $(env | cut -d'=' -f 1)")
+  end
   hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+
+  -- A staged session can run the shell after output creation without invoking
+  -- first-run helpers or system integration. Normal Omarchy is unchanged.
+  if _G.omarchy_autostart_minimal == true then
+    local path = (os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/install/arm64/session/start-shell.sh"
+    hl.exec_cmd("bash " .. o.shell_quote(path))
+    return
+  end
 
   hl.exec_cmd("omarchy-launch-shell")
   hl.exec_cmd("omarchy-provision-first-run")

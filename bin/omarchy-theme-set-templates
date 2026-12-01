@@ -317,7 +317,7 @@ apply_shell_section_overrides() {
 # up whole, as the per-template sed script used to match it. A mix is rounded
 # with awk's floating point exactly as before, so no generated color moves.
 render_templates() {
-  local tpl filename
+  local tpl filename final_newline
   local -a pairs=()
 
   # Process user templates first, then built-in templates (user overrides
@@ -327,7 +327,11 @@ render_templates() {
     filename=${filename%.tpl}
     if [[ ! -f $NEXT_THEME_DIR/$filename && -z ${rendered[$filename]:-} ]]; then
       rendered[$filename]=1
-      pairs+=("$tpl" "$NEXT_THEME_DIR/$filename")
+      final_newline=0
+      if [[ -s $tpl && $(tail -c 1 "$tpl"; printf x) == $'\nx' ]]; then
+        final_newline=1
+      fi
+      pairs+=("$tpl" "$NEXT_THEME_DIR/$filename" "$final_newline")
     fi
   done
 
@@ -389,6 +393,15 @@ render_templates() {
       return out line
     }
 
+    function render_file(template, output, final_newline,    line, following) {
+      if ((getline line < template) <= 0) return
+      while ((getline following < template) > 0) {
+        printf "%s\n", render(line) > output
+        line = following
+      }
+      printf "%s%s", render(line), final_newline ? "\n" : "" > output
+    }
+
     BEGIN {
       while ((getline row < value_table) > 0) {
         sep = index(row, "\037")
@@ -408,12 +421,11 @@ render_templates() {
       }
       close(mix_table)
 
-      for (i = 1; i < ARGC; i += 2) {
+      for (i = 1; i < ARGC; i += 3) {
         template = ARGV[i]
         output = ARGV[i + 1]
-        # RT holds the terminator each line was read with, so a template that
-        # ends without a newline renders without one, as sed left it.
-        while ((getline line < template) > 0) printf "%s%s", render(line), RT > output
+        final_newline = ARGV[i + 2]
+        render_file(template, output, final_newline)
         close(template)
         close(output)
         # A template with no lines still leaves its output file behind.

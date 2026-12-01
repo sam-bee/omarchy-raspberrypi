@@ -522,8 +522,11 @@ Item {
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onDoubleClicked: function(mouse) {
-          if (mouse.button === Qt.RightButton) root.openThemeSwitcher()
-          else root.openSelector()
+          if (mouse.button === Qt.RightButton) {
+            root.openThemeSwitcher()
+          } else if (mouse.button === Qt.LeftButton) {
+            root.openSelector()
+          }
           mouse.accepted = true
         }
       }

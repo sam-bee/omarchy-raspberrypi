@@ -5,8 +5,12 @@
 
 set -e
 
-# Reinstall all default Omarchy packages from the platform's default channel
-# (stable, or edge on Apple Silicon) and downgrade any packages that are too new.
+if [[ $(uname -m) != "x86_64" ]]; then
+  echo "This command is not supported on ARM or other non-x86 platforms; use omarchy-install-plan for the ARM64 plan-only preview." >&2
+  exit 1
+fi
+
+# Reinstall all default Omarchy packages from the stable channel and downgrade any packages that are too new.
 
 # Set the package repository to the platform's default channel
 source "$OMARCHY_PATH/install/helpers/pacman.sh"
