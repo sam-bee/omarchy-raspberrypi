@@ -33,7 +33,7 @@ evince	defer	-	Optional document viewer.
 exfatprogs	defer	-	Optional removable-media filesystem support.
 expac	candidate	-	Package metadata helper used by Omarchy package tooling.
 eza	candidate	-	Shell file-listing tool used by the desktop environment.
-fakeroot	defer	-	Package-build helper; defer until an AUR/build workflow is explicitly enabled.
+fakeroot	candidate	-	Required by the pacman-contrib checkupdates helper used for desktop update notifications.
 fastfetch	defer	-	Optional system summary tool.
 fcitx5	defer	-	Optional input-method framework; defer locale/input setup.
 fcitx5-gtk	defer	-	Optional GTK input-method integration.
