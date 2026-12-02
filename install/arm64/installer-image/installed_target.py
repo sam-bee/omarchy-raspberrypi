@@ -1057,6 +1057,8 @@ def _write_cmdline(root: Path, storage: Mapping[str, Any], mode: str) -> None:
     existing = path.read_text(encoding="utf-8") if path.exists() else ""
     remove = re.compile(r"^(?:root|rootfstype|rootflags|rd\.luks(?:\.[^=]+)?|rd\.crypt(?:\.[^=]+)?|cryptdevice|cryptroot)=")
     args = [argument for argument in existing.split() if not remove.match(argument)]
+    if not any(argument in {"quiet", "debug", "ignore_loglevel"} or argument.startswith("loglevel=") for argument in args):
+        args.append("quiet")
     args.extend([f"root={'UUID=' + storage['root_uuid'] if mode == 'plain' else '/dev/mapper/cryptroot'}", "rootfstype=ext4", "rw"])
     if mode != "plain":
         args.append(f"rd.luks.name={storage['luks_uuid']}=cryptroot")

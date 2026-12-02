@@ -686,6 +686,30 @@ class InstalledTargetTests(unittest.TestCase):
         self.assertEqual(runner.calls, [])
         self.assertNotIn("not-a-revision", str(context.exception))
 
+    def test_plain_cmdline_defaults_to_quiet_and_keeps_the_console(self) -> None:
+        temporary, root, boot, payload, settings, storage = self.make_fixture()
+        self.addCleanup(temporary.cleanup)
+        path = boot / "cmdline.txt"
+        path.write_text("console=tty1 root=UUID=staging rootwait\n")
+        for _ in range(2):
+            installed._write_cmdline(root, storage, "plain")
+        args = path.read_text().split()
+        self.assertEqual(args.count("quiet"), 1)
+        self.assertIn("console=tty1", args)
+        self.assertIn("rootwait", args)
+
+    def test_cmdline_preserves_explicit_diagnostics(self) -> None:
+        temporary, root, boot, payload, settings, storage = self.make_fixture()
+        self.addCleanup(temporary.cleanup)
+        path = boot / "cmdline.txt"
+        for option in ("debug", "ignore_loglevel", "loglevel=7"):
+            with self.subTest(option=option):
+                path.write_text(f"console=tty1 {option}\n")
+                installed._write_cmdline(root, storage, "plain")
+                args = path.read_text().split()
+                self.assertIn(option, args)
+                self.assertNotIn("quiet", args)
+
     def test_encrypted_cmdline_has_uuid_arguments_without_key_material(self) -> None:
         temporary, root, boot, payload, settings, storage = self.make_fixture()
         self.addCleanup(temporary.cleanup)
@@ -702,6 +726,7 @@ class InstalledTargetTests(unittest.TestCase):
         checked = installed._validate_storage(storage, validated)
         installed._write_cmdline(root, checked, "key")
         cmdline = (boot / "cmdline.txt").read_text()
+        self.assertIn("quiet", cmdline.split())
         self.assertIn("rd.luks.name=33333333-3333-3333-3333-333333333333=cryptroot", cmdline)
         self.assertIn("rd.luks.key=33333333-3333-3333-3333-333333333333=/.cryptroot.key:UUID=44444444-4444-4444-4444-444444444444", cmdline)
         self.assertNotIn("fixture-unlock-key", cmdline)
