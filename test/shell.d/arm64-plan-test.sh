@@ -150,13 +150,14 @@ import sys
 
 rows = {row["package"]: row for row in json.load(open(sys.argv[1]))["packages"]}
 assert rows["chromium"]["action"] == "candidate"
+assert rows["fakeroot"]["action"] == "candidate"
 assert rows["xdg-desktop-portal-gtk"]["action"] == "candidate"
 assert rows["ttf-liberation"]["action"] == "candidate"
 PY
 then
-  fail "browser, GTK portal, and fallback-font packages are selected in the Pi plan"
+  fail "browser, update checker, GTK portal, and fallback-font packages are selected in the Pi plan"
 fi
-pass "browser, GTK portal, and fallback-font packages are selected in the Pi plan"
+pass "browser, update checker, GTK portal, and fallback-font packages are selected in the Pi plan"
 
 gen1_json="$test_tmp/rpi5-gen1.json"
 if ! plan --target rpi5 --pcie-gen 1 --format json >"$gen1_json"; then
