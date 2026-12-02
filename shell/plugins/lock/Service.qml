@@ -39,6 +39,10 @@ Item {
   // (a resume that kept the same outputs) resumes instead of freezing.
   property var monitorDpms: ({})
   property bool monitorDpmsKnown: false
+  readonly property bool blankLockedDisplay: {
+    var idle = shell && shell.shellConfig && shell.shellConfig.idle
+    return !idle || idle.blankLockedDisplay !== false
+  }
   readonly property bool videoBackground: Util.isVideoPath(backgroundPath)
   property bool strandedLock: false
   property bool strandedLockResolved: false
@@ -181,6 +185,10 @@ Item {
   }
 
   function armBlankTimer() {
+    if (!blankLockedDisplay) {
+      idleBlankTimer.stop()
+      return
+    }
     idleBlankTimer.armedAt = Date.now()
     idleBlankTimer.restart()
   }
@@ -193,6 +201,7 @@ Item {
   }
 
   function runBlank() {
+    if (!blankLockedDisplay) return
     root.displaysBlank = true
     root.monitorDpmsKnown = false
     if (!blankProcess.running) blankProcess.running = true
@@ -626,6 +635,7 @@ Item {
         pending: root.pendingSessionLock,
         sessionLocked: sessionLock.locked,
         secure: sessionLock.secure,
+        blankLockedDisplay: root.blankLockedDisplay,
         realScreens: root.realScreenCount(),
         passwordPam: root.passwordPamConfigured,
         fingerprint: root.fingerprintConfigured,
