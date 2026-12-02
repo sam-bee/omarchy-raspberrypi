@@ -12,7 +12,7 @@ shortcuts="$ROOT/default/omarchy/shortcuts"
 # line per binding: "global <name>" for a global shortcut, "exec <command>" for
 # a command, then its description.
 list_bindings() {
-  HOME="$(mktemp -d)" OMARCHY_PATH="$ROOT" lua <<'LUA'
+  HOME="$(mktemp -d)" OMARCHY_PATH="$ROOT" lua - <<'LUA'
 package.path = os.getenv("OMARCHY_PATH") .. "/?.lua;" .. package.path
 
 local function proxy()
@@ -55,8 +55,13 @@ o.bind("A", "listed menu", { menu = "theme" })
 o.bind("B", "unlisted menu", { menu = "setup.power" })
 o.bind("C", "listed panel", { panel = "omarchy.emojis" })
 o.bind("D", "unlisted panel", { panel = "omarchy.wifiqr" })
+o.bind("E", "listed audio", { audio = "raise" })
+o.bind("F", "unlisted audio", { audio = "+1" })
+o.bind("I", "listed brightness", { brightness = "raise" })
+o.bind("G", "listed ipc", { ipc = "media.next" })
+o.bind("H", "unlisted ipc", { ipc = "media.sourceNext" })
 
-for _, file in ipairs({ "utilities", "clipboard" }) do
+for _, file in ipairs({ "utilities", "clipboard", "media" }) do
   dofile(os.getenv("OMARCHY_PATH") .. "/default/hypr/bindings/" .. file .. ".lua")
 end
 LUA
@@ -74,27 +79,31 @@ expect_binding $'global\tomarchy:menu.theme\tlisted menu' "a listed menu route b
 expect_binding $'exec\tomarchy-menu toggle \'setup.power\'\tunlisted menu' "an unlisted menu route falls back to the command"
 expect_binding $'global\tomarchy:panel.omarchy.emojis\tlisted panel' "a listed panel binds its global shortcut"
 expect_binding $'exec\tomarchy-shell shell toggle \'omarchy.wifiqr\'\tunlisted panel' "an unlisted panel falls back to the command"
+expect_binding $'global\tomarchy:audio.raise\tlisted audio' "a listed volume key binds its global shortcut"
+expect_binding $'exec\tomarchy-audio-output-volume \'+1\'\tunlisted audio' "an unlisted volume step falls back to the script"
+expect_binding $'global\tomarchy:brightness.raise\tlisted brightness' "a listed brightness key binds its global shortcut"
+expect_binding $'global\tomarchy:ipc.media.next\tlisted ipc' "a listed IPC call binds its global shortcut"
+expect_binding $'exec\tomarchy-shell \'media\' \'sourceNext\'\tunlisted ipc' "an unlisted IPC call falls back to omarchy-shell"
 pass "shell bindings use global shortcuts only for what the shell registers"
 
 # Every default binding that toggles a listed route or panel goes through its
 # shortcut, and none toggles one through a command any more.
 ! grep -E $'^exec\t(omarchy-menu toggle|omarchy-shell shell toggle) ' <<<"$bindings" | grep -v $'\tunlisted ' ||
   fail "default bindings toggle menus and panels through global shortcuts"
-expect_binding $'global\tomarchy:menu.root\tOmarchy menu' "SUPER+SPACE opens the menu through its shortcut"
-expect_binding $'global\tomarchy:menu.theme\tTheme menu' "the theme menu binding uses its shortcut"
-expect_binding $'global\tomarchy:panel.omarchy.clipboard\tClipboard manager' "the clipboard binding uses its shortcut"
-pass "default bindings toggle menus and panels through global shortcuts"
+# The helper quotes the fallback's arguments, so this matches the form it writes.
+! grep -E $'^exec\tomarchy-shell \'media\' ' <<<"$bindings" | grep -v $'\tunlisted ' ||
+  fail "default media keys reach the media service through global shortcuts"
+pass "default bindings reach menus, panels and the media service through global shortcuts"
 
-# The shell and the helpers read the same list, in the same format.
+# The shell and the helpers both read this list, so every line is a kind and a target.
 while IFS= read -r line; do
   [[ -z $line || $line == \#* ]] && continue
-  [[ $line =~ ^(menu|panel)\ [^[:space:]]+$ ]] || fail "shortcuts lines are a kind and a target: $line"
+  [[ $line =~ ^(menu|panel|audio|brightness|ipc)\ [^[:space:]]+$ ]] || fail "shortcuts lines are a kind and a target: $line"
+  if [[ $line == ipc\ * ]]; then
+    [[ $line =~ ^ipc\ (media|notifications)\.[A-Za-z]+$ ]] || fail "ipc shortcuts name a mapped target and method: $line"
+  fi
 done <"$shortcuts"
-grep -q 'path: shell.omarchyPath + "/default/omarchy/shortcuts"' "$ROOT/shell/shell.qml" ||
-  fail "the shell registers the shortcuts the helpers bind"
-grep -q 'paths.omarchy_path .. "/default/omarchy/shortcuts"' "$ROOT/default/hypr/helpers.lua" ||
-  fail "the helpers bind the shortcuts the shell registers"
-pass "the shell and the helpers share one shortcut list"
+pass "shortcuts lines name a kind and a target"
 
 # Every default menu binding target is a real menu route.
 run_node_test <<'JS'

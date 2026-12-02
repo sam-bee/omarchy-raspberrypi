@@ -6,3 +6,103 @@
 # terminal or sudo prompt/keepalive guaranteed. It must be noninteractive and
 # desktop-user compatible. Privileged work requires a separately reviewed
 # updater implementation; an allowlist entry alone does not grant it.
+
+# Reviewed for the 4.5.0 Raspberry Pi 5 test candidate.
+1785344985.sh	skip	c2620cf320816b82735c244b770b05e8b2cc60c0a70b0bd802fd7c016dfb5775	The current built-in bar already includes omarchy.agents. Confirmed no change on a copied configuration.
+1786391100.sh	skip	af9b2fbc160ea568a97c512bc25d01468fb38d517acf81cc9597745e7f3430db	Intel Mac Broadcom Wi-Fi quirk. This is a BCM2712 Raspberry Pi 5, and it has no matching PCI WLAN device.
+1786605598.sh	skip	4508bd76f3ce2d7d3c655098390f710a59ba556a0e79b7e919ffb78a0b986c83	NVIDIA-only initramfs cleanup. The Pi uses V3D, linux-rpi and its own mkinitcpio configuration. Limine and the referenced hook are absent.
+1786643346.sh	skip	12dfc641efa063ee19b3e3c5c498fb3d3c333a6c3410d2e33861b449debb5007	The Chromium profile contains no stale Copy URL shortcut registrations or pending repair backups.
+1786967403.sh	skip	a8274d1cabbf1941af27148a2a8e5234bc9d1581fdc3374a4917e727d94c9e65	Optional for this upgrade. Adds Kimi to the agent selection. The existing agent configuration does not require a new agent.
+1787494718.sh	skip	9839dbeeb989911f7287a91eaaa410f5b057d78f0e1088b169e11d15180eb24f	No /etc/fido2 directory or FIDO2 authfile on this install.
+1787580187.sh	skip	ddb28c590e3948db9b98bec7f93606f04fe339bdda5f7d18048e57ef1c591822	Desktop account has no docker group membership. Its Docker launcher already calls omarchy-launch-docker-tui.
+1787679775.sh	skip	b7e417ef840d46d949b7ac7f9427972ea2cd8ba5f995e70b4026982d84395af9	There is no saved workspace-layout directory under the current state path.
+1788256455.sh	skip	5d83353e2e673a30ba968f132c187f31efda28ec25924977f78c57ee132ac483	No /etc/pam.d/polkit-1 override to repair. The package-managed PAM stack is outside this upgrade.
+1788261467.sh	skip	3c158ab157792e598c689ce73275b7b3548e04419e350103d1eac52a5170f470	The Pi explicitly configures a generic GTK portal in portals.conf, which triggers the migration’s early exit.
+1788279117.sh	skip	f2ec6cea4990c81ad8bd1bd1f25fc3476943b1e15819841280c68fd2da7260fb	PCI inventory has no 1f0a:6801 YT6801 Ethernet adapter.
+1788281348.sh	skip	8cf978ee651406d42c273580183cab68d61165f8954e93cf002e317709b560e6	The active Tokyo Night theme has no packaged intro directory at this tag. Retain the staged theme and wallpaper.
+1789325478.sh	skip	290c3652b45be05f27ebe5ab7b3de519c952dabe2fb3ebdc4d83d885defe53ba	x86_64-only kernel and Limine migration. The Pi boots linux-rpi through its firmware.
+1789928586.sh	skip	9812a313ff629fd6f6c106f4114d7d4de4be3a4bff152f2404de3cb043fad64b	ARM Limine recovery cleanup requires /etc/default/limine, which is absent.
+1790042972.sh	skip	021eb579d0921fd8c6148b77dd9742c08447dbac8cdfa9baca7dce0df43769ea	Elsewhen is already on the bar under its old ID. The rename below preserves that entry without adding a duplicate.
+1790114905.sh	skip	6123497d64fb4c30823ee6d1868888369e8b3ed4b8f217365a77902f2630f6e7	No Omarchy speaker-tuning host configuration under the active config path.
+1790364978.sh	skip	615b2d3bdfd7726f1105abc7a6cc7ac029ac32b71b1515770bb680301db1e38f	NVIDIA GB10 suspend quirk. Hardware is Raspberry Pi 5.
+1790397381.sh	skip	f7bd39bbc6ab60d5c44c993cd7fe8a6cd17c1d5fb5141df789819483f47235c6	This retired migration exits immediately.
+1790517230.sh	skip	07f249ac009cfceb93a7afb0bcc1b063bcd724819266e2d3ca23178907c2f551	DGX Spark UKI and Limine migration. Hardware and boot stack do not match.
+1790528634.sh	run	1979416fbe418d7dfba9a9dbd75cf35cb89d6c860311436cd0e92a47321cfa54	Rename the existing omacom.elsewhen widget to the bundled omarchy.elsewhen ID while retaining its settings. Copied configuration changed as expected. No elsewhen package is installed for its removal step.
+1790539857.sh	skip	e609427197feb2f278c0004724f8e8b871f9ed5322ebd2d0cc7df3658d5384f4	Optional for this upgrade. Installs Monologue, a new webcam application. Existing desktop and Pi camera support do not depend on it.
+1790542069.sh	skip	6702d6af07615ffbb6c3161afb15af135cebb9e4a2f915921ae66c0709600ef8	Optional for this upgrade. Installs Hype, a new presentation app.
+1790702362.sh	skip	14154f7492d7ed341409f29398745ae98779a22baced2ab5104993676be64721	Optional for this upgrade. Adds compiler and Qt build dependencies for the new app-authoring skill. The desktop starts with the current Pi package set.
+1790702606.sh	skip	5cbcaae5e5a6069eade6c11de5a3d6f361928c590649f87350869fd34799a9a0	Optional for this upgrade. Links the new app-authoring skill into several agent profiles. Leave current agent directories as configured.
+1790863209.sh	skip	662a2ed052d33ea5bf79c5324e5ae011e7d339b8c798afc7057eb9b6d23b77c6	Defer for this upgrade. This Pi has the matching npm Grok wrapper. The script drops the npm tool before installing the native replacement and later deletes existing binaries. Verify the ARM64 replacement separately before any switch.
+1790917415.sh	skip	73bf2598c94038126617474b926035d1c807c392ede3d934c0e069d09e8c7aa7	ASUS H7407BA touchpad quirk. Hardware does not match.
+1790917571.sh	skip	e55335625eda6b178ca6b93b4f9dd948f4875a501494c2622efc7469540e3efc	ASUS H7407BA SoundWire audio profile. Hardware does not match.
+1790917620.sh	skip	81ff3b55642a4624fbf49b52b36c47c01ffe2eede1822de99279b74ff538c760	NVIDIA N1x repository ordering. The Pi uses Arch Linux ARM repositories and a locally built Omarchy pair.
+1790917773.sh	skip	05de6108219b6271a2e7fe0614b7a823eaef922b88600176ac39f51bd9199676	N1x Limine and Plymouth console drop-ins. They are absent from the Pi boot stack.
+1790950659.sh	skip	04dc71b175a1a6b00520efe6b6f19595438b03323173e1a339748b470c9250da	N1x NVIDIA panel backlight and LUKS hooks. The required GPU drop-in is absent.
+1790953795.sh	skip	06c36853f9f65dbb0c2122d574d514edf4f71ae960466fb24b1d82e66fa2b106	ASUS H7407BA EFI GPU memory quirk. Hardware does not match.
+1790973240.sh	skip	84063683fb74fb9fcb5e891f55a068a5edffa1e3b934afccefa5c37033eef43e	ASUS H7407BA speaker and amplifier tuning. Hardware does not match.
+1790984400.sh	skip	a66a8a263dea934bddbb98a42354db3496aab07feeafb7c1df6921a256fb436a	Dell DX16263 EFI GPU memory quirk. Hardware does not match.
+1790984500.sh	skip	826dae4b865918c1dda32dfa6af3bbfa29f98272dc14f61bf1852a0fe2f3fc58	N1x zram, swap and realtime audio migration. It is keyed to a different platform.
+1790984600.sh	skip	2a1bbdb039ea2a1d2f9a19a3862f0d173864194f92a98e6c8dbec6695acee354	N1x USB4 and Thunderbolt boot parameters. Hardware and Limine prerequisites are absent.
+1790984700.sh	skip	a41d7488daa869bafca3853f5bdf5ce0736cf008b760c53e05484bdb0e9fba05	Edits a specific N1x EFI memory reservation. Its Limine drop-in is absent.
+1791077437.sh	skip	487ca616b721e434c667ea1ce368cd74a8e767586a02049e3c111007b0007f17	Installs linux-omarchy-n1x and rewrites that platform’s boot setup. This Pi uses linux-rpi.
+1791080527.sh	skip	4247109ee290e113eb223430f878d0c8b461b215ddb447d405fb9d56d5262e4b	Snapdragon Lenovo 21N1 or 21N2 camera setup. Hardware does not match.
+1791112479.sh	skip	f3f93fc14b31aca294be5aab7a2275237fa0b969d5974a85ec0321b00d2c16de	Defer for this upgrade. Runs mise reshim for upstream agent dispatch declarations. The tested package pair does not install the system mise tool declarations, and the Pi already has its own wrappers.
+1791123731.sh	skip	36e9b8ff4ecd4a8112d48cf46791f5bcc59a56769803091c56154a449045543c	Optional for this upgrade. Appends a commented transparency example to looknfeel.lua. It changes no behavior.
+1791125650.sh	skip	0b8d719a54d484a4130ceff549d6ce5733cb595589294afa0a340b8cfec2a93c	No enrolled fingerprint setup, fprintd package, or corresponding lock PAM stack to resume.
+1791134093.sh	skip	022ec0ac088f37e95b9cc116a17c5943bd62e1d3014038b7328edbc34f7e0d3f	ASUS H7407BA N1x USB4 root-port power quirk. Hardware does not match.
+1791147791.sh	skip	255a715b285ed269df68a03e2a04e2f236d2d670eda50e482cc93c99d061d0cc	Requires an upstream system sysctl drop-in absent on this Pi and outside the test package pair. No general ARP policy change is needed for the desktop upgrade.
+1791152480.sh	skip	7cc78d9b9ca2d222b04b0c8cebb54729163cd45ba0936d12c46411d755b69fd8	Removes an obsolete N1x rescue UKI and matching pacman hook. The rescue hook is not part of this Pi setup.
+1791265613.sh	skip	84a67d29efdf31b45546e0209441a92087590600cbd8d713700caebe14624d51	Dell XPS 13 DX13260 Panther Lake speaker firmware. Hardware does not match.
+1791345484.sh	skip	a48cf0e452354e9e83e2fea26ebcce557dc14b9a717dce65ba5ba43ebab40bf4	Optional for this upgrade. The old Disk Usage.desktop entry calls dua, which is absent. Replacing the stale shortcut with Disktree is an optional app change and would require a package transaction.
+1791367434.sh	skip	b5dc5a2ef3ea113896c0a0bb9569228ebb1bd93f856fe13a8e24346c7b9bfed6	Optional for this upgrade. Installs several Fcitx engines and sets shared input and shortcuts. No active Fcitx base config or installed Fcitx package was found.
+1791376887.sh	skip	0dd7e88f60900ed2c14274b95ff48a4f48ba00076c8b150e9348ff982a8eacd7	Optional for this upgrade. Chromium flags currently lack OverlayScrollbar. This would change a browser appearance preference.
+1791382872.sh	skip	217d3c127a5c9e0a07292c81a33588f2a3e08d46647733b4f2e3c96a2d2fa6e3	Defer for this upgrade. Requires the upstream /etc/mise/conf.d/omarchy-tools.toml declaration, absent here and omitted from the test package pair. Leave existing Pi wrappers intact.
+1791403252.sh	skip	fb380a285eca3a1f7e38cf3cc88c523f2cf93c6559486ec8bb17302f923aa0e6	There is no upstream [omarchy] repository section to prioritize. The script also does a system package upgrade unconditionally. Keep the current Arch Linux ARM repository order.
+1791403310.sh	skip	b67c6aac8febe17f00f92beb5fbbc31feaa61c4a6ec2418f57d8d39b5947b2b2	Optional for this upgrade. Adds the floating-workspace titlebar component. That feature needs separate package and compositor compatibility validation if wanted.
+1791408113.sh	skip	c5555c5960ee399f27fe2f314ad466bc4ced146e85d12b339cf2d230380d9d70	ASUS H7407BA keyboard and initramfs quirk. Hardware does not match.
+1791470456.sh	skip	80032c7b9a63626e512b0a12ad3456870769bd839f71f1ab9889032d8f1fd579	Exact-suffix WebP conversion changed none of the copied wallpaper settings. Tokyo Night’s saved image instead moved from 5-oma-cityscape.jpg to 6-oma-cityscape.jpg.
+1791479273.sh	skip	09c98a85fdfef23200118a3364008cf9c42c8bc23b49dd62cde41ca5a483d2d8	Voxtype is not installed and no Omarchy dictation backend is configured.
+1791542175.sh	skip	9cac2b985d0777c607768e46742c07f4a055b8824e6be5815095d6b234e57536	This Gliff installer is x86-only. ARM has a separate optional app migration.
+1791554699.sh	skip	ded6b1d2410ab026e585f25f2474055dee04736b2cd727ce490e02b65a0a091e	No stock power-profiles-daemon package to replace. The CPPC transition is for different hardware.
+1791581004.sh	skip	18066ee208c7db676b78353dd9caca25640bf44fa7663371cea3f1a814fd3eb8	Rebuilds an upstream Limine/Plymouth boot image to change console behavior. Those are not the Pi’s boot path.
+1791621765.sh	skip	c0510b53de9daf42f0b82846d309442df53635f1b9695b90d1a3d9f4c0342b3d	Limine and Plymouth LUKS keyboard rebuild. This Pi’s current boot root is plain ext4 and uses its own initramfs.
+1791640449.sh	skip	89fa58e0a8ac66b7013435b08dd29f377595e0037b8b6a14b881167cdc85357e	Optional for this upgrade. The keyboard widget is intentionally retained in its existing cluster for visual parity. The center split preserves its position relative to the clock.
+1791676907.sh	skip	8a9d0fd4442e1a8dbfabf3990701611667eaa6cdad51c8db2b92ce6653425879	No Fcitx config file containing the old empty Shift hotkey section.
+1791696584.sh	run	8417a755e0ea7dfc44b2bda2461d788993c8a4bbc2d9ca79c40292b8f486cbca	Add StartupWMClass to nine existing Omarchy web-app launchers for 4.5 dock and titlebar association. All nine changed on disposable copies.
+1791698594.sh	skip	ab55c59ac2fc16f20736c2691e1572d5b909748e34f345eaf20323d4cbaabd4c	No saved workspace-layout files to convert to the new mode representation.
+1791705142.sh	skip	b24ed8f518eaf72a4f6eb68dade89cc9cd6464e60419bda8d9b14a6267ed706b	No saved Hyprland toggle directory or animation flag to translate to an opacity preference.
+1791708587.sh	skip	1dcc1df34b40fddb4d76ecde6caee03ef91603bc132e901d2b89873088a4759b	Optional for this upgrade. Installs Signed, a new PDF app.
+1791722809.sh	skip	d6e9eb3fb03a442858d96886d1206ecc5590795ce73656ffd28612ef4759ae99	Optional for this upgrade. Herdr config matches the older black-panel value, so the script would change it. This is an appearance choice.
+1791723398.sh	skip	2669465c09b634abcd2d5158a94a40114e7fbd6084db416da500a429a398bed0	Neovim is installed, but the Omarchy Neovim config directory and package are absent.
+1791769486.sh	skip	eb9b5688d7bb30d7a658109cc696af5ddb1e8b67e2b6d3275e033872ac5cae98	No obsolete USB/Thunderbolt authorization state, USBGuard package, or related Limine configuration was found. The script touches system services even without that state.
+1791784278.sh	skip	5ca2e4841df2b79b0b33622c6845c595e6c6f89f8d696679217b11079ce7e907	N1x GPU firmware reservation and kernel argument migration. Hardware does not match.
+1791867831.sh	skip	47c240f1ad823ee8851bc31fbc492f377e7ff508680da50743bb5de4da1c4447	N1x CPPC CPU frequency and udev quirk. Hardware does not match.
+1791875754.sh	run	e5afe40f67a7be5ca0f639ac270f23260f53c159eb519302e8193f08ba2afbf4	Add StartupWMClass to the custom HEY launcher after the ordinary web-app pass. HEY was the one additional launcher changed on copies.
+1791898365.sh	skip	b2830a521deb30fd543d199b565087f10d8b3be286a2c871246f078be27ef051	Limine boot menu config is absent.
+1791934674.sh	skip	7675ed4b31835fbe1df8e1cd0c3e0366124fce29d5837919822d746ee977193f	Optional for this upgrade. The current OS already resolves HTTP and HTTPS to Chromium. Adopt the new Omarchy browser indirection only to make links follow its browser chooser.
+1791935188.sh	skip	f281278e5a415f1f8c955d6bca6de0b62bcd6b586ce75bf62b24638ad1f15782	Optional for this upgrade. Would alter Chromium launch flags and potentially system browser policies. Useful only if choosing the optional browser-router behavior.
+1791968925.sh	skip	d7296703e1da71cb350ff7fff34fda2377d71201185b31a27ce191ab5dc45655	The layout already has one tray, first in the right cluster. Confirmed no change on a copied configuration.
+1791969355.sh	run	6aca23800c472f8e6c41d972c4b9019cbbd532b9ababcf8d8c2f296fc6f230cb	The current bar has centerAnchor set to omarchy.clock. The 4.5 split preserves left and right neighbors around that clock. Tested on a copy.
+1792020559.sh	skip	37bea7dd002ec324758043c1e5ca8ae07c868ffbc2bdc12d8d16854f927585e2	No active Fcitx installation requiring theme refresh. Avoid refreshing the current theme solely for this.
+1792041364.sh	skip	9730e6dcf58bc9adc9548a27558b78d237ea3205c48ad5674f8c08ebc4a61c1b	Optional for this upgrade. Gliff adds another remote desktop tool on ARM. The Pi has its own remote-access setup already.
+1792202836.sh	skip	f55a31d193ec41c81170a1b2bdd9dc497bd8ecbd5e05aaf7560888ea9e0e5508	Snapdragon-specific Chromium and mpv V4L2 decoding changes. This Pi has Broadcom hardware.
+1792259038.sh	run	010c6573a9ea637e27d10bb287ffd85937871b751a45e02034057ea596c66df4	The saved Tokyo Night selection refers to 5-oma-cityscape.jpg. The candidate uses 6-oma-cityscape.jpg. The copied saved preference moved and the valid current wallpaper stayed in place.
+1792334754.sh	skip	c65c1650f9087404817348f88afc9e21deb2ded61f4b85b81e1d8361c5cbcdfb	No packaged OpenClaw or seed installation to migrate.
+1792343099.sh	skip	9a6895318c2d9209586ccaffb55ab690398d2acf30df2a2e08afa984a80699d8	Defer for this upgrade. The user has a Node declaration and the Pi test pair does not supply the upstream mise replacement. Keep the current declaration.
+1792343225.sh	skip	14295b6939e0416ed68d4ad3c80e17561952d6dd85b3e130103ce50471e3de6f	The exact legacy upgrade.auto_prune setting is absent. It would rely on the upstream system defaults if ever removed.
+1792345511.sh	skip	d7dc2be17bc34016013266454b8639d7c2d993abc08a20f8d4e5dd26a080d537	No t3code-bin or t3code-nightly-bin package and no matching application data.
+1792359308.sh	skip	87394527c60edcebb43d368f135c8ff8945f08b235bfae52dac09b5126785165	Snapdragon Chromium camera backend. Hardware does not match.
+1792474908.sh	skip	e7a628e3f246293531d827d14761538557d8d7d3e39512d38c0722fb6bbaaf8b	No Brave Origin profile with an old Copy URL registration was found.
+1792504295.sh	skip	4848cec643659a5b4c538e5008006338539bdcb28987e7e410d29a564bd6d4b0	Defer for this upgrade. The packaged system mise declarations for the new agents are not in this build. The migration would remain pending.
+1792507034.sh	skip	d36f97b2c9c81da791ebafdcac25a4d9f825e914d922a8093a1212f4a611150e	The Pi package pair omits the upstream NetworkManager connectivity drop-in. Running a privileged reload here would not enable the new endpoint.
+1792634594.sh	skip	848f0cf1ad03b43499a5ceec6ca3d43155fc82f3361d86cdef76337c8aa06bfe	N1x MT8901 SoundWire saved mixer cleanup. The Pi does not have that sound card.
+1792648436.sh	skip	24a4c5950299ec715a18d5febd5d1ab34c59618a2ce6547a71399e0a606a0a7e	Defer for this upgrade. Legacy notification state exists, but DND is false and there is one old history file. The new shell can start without it. Keep the history unless cleanup is requested.
+1792965062.sh	skip	7414fb44f035fbdfd4e0068f427524841f309fafe0fb5e883e0cc965ee647679	No configured Limine hibernation or resume initramfs hook.
+1793069744.sh	skip	0873cd3a14ec3c3ffb1f707832a100b28e2881fa82cc2af7561f1e893596db7a	Repeats the FIDO2 repair check. This Pi has no /etc/fido2 authfile.
+1793315076.sh	skip	35aea3b54b5940a7d28a222fc0d469b23f9d3625f80818a928d77ea381b3f75a	Apple Silicon shell-bootstrap repair. Hardware does not match.
+1793452544.sh	skip	aea2acb98e502183424c5264a35464daed9786f9f2b28b90d7105cc71b791b30	Intel graphics video decoding packages. The Pi has Broadcom V3D and no matching Intel graphics adapter.
+1793477875.sh	skip	84bc00db899cba7c6533b71446e86c3f9a226a10b072bade4aec66c0d3668d7b	No configured Omarchy dictation backend or Superwhisper preferences. Preserve the Pi’s existing push-to-talk configuration.
+1793512402.sh	skip	7269b2ca02fd5a131dcbb9c644297ef5eb188fc2c8c84ddfb55cbb668b8d656f	xsetroot is needed for upstream startup cursor restoration. The tested Pi launch path bypasses that startup animation.
+1793531426.sh	skip	8abbab6252d6caf60bda83b867c8c45183d71fe9ffda710192587146e3f13737	NVIDIA GB10 CPU idle-state workaround. Hardware does not match.
+1793565796.sh	skip	81b5f9d36c67e1c739dbc7ec060eba4d22fd2fc124da53ea1d35ce629b741550	Optional for this upgrade. The OpenCode config directory exists but has no current or legacy theme state. The script would create a new theme preference.
+1793667581.sh	skip	d3a97d0cd0092f5b0a417c62bb252550e1dcec77d57a913eeed3fcc305a79c6b	Superwhisper is not the configured dictation backend, so the setup guard does not match.

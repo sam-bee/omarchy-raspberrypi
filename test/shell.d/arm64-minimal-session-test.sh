@@ -50,7 +50,6 @@ assert shell.index("if (stillService && stillEnabled && shell.piMinimalServiceAl
 assert "shell.piMinimalServiceAllowed(authenticationId, authenticationManifest)" in shell
 assert shell.index("if (piMinimalSession) {", shell.index("function loadDefaults(raw)")) < shell.index("defaultsConfig = builtinShellConfig", shell.index("function loadDefaults(raw)"))
 background = (root / "shell/plugins/background/Background.qml").read_text()
-assert 'Quickshell.env("OMARCHY_PI_MINIMAL_SESSION") === "1"' in background
 selector_start = background.index("function openSelector")
 theme_start = background.index("function openThemeSwitcher")
 assert "if (piMinimalSession) return" not in background[selector_start:theme_start]

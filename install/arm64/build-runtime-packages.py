@@ -96,7 +96,10 @@ SAFE_DEFAULT_ROOTS = (
     "foot",
     "ghostty",
     "gpg",
+    "gtk",
     "hypr",
+    "i18n",
+    "input-methods",
     "nautilus-python",
     "omarchy",
     "themed",
@@ -109,13 +112,14 @@ SAFE_DEFAULT_ROOTS = (
     "xdg-terminal-exec",
 )
 
-# Files copied from this repository's conventional package layout into the
-# settings package.  The two /etc entries are static defaults and have no
-# authority over the Pi's network, boot, or authentication path.
+# Static settings copied from the conventional package layout. Keep each XKB
+# file explicit so we install the Compose option without taking over site rules.
 SAFE_ETC_FILES = {
     "etc/fastfetch/config.jsonc": "etc/fastfetch/config.jsonc",
-    "etc/xdg/kitty/kitty.conf": "etc/xdg/kitty/kitty.conf",
     "etc/profile.d/omarchy.sh": "etc/profile.d/omarchy.sh",
+    "etc/xdg/kitty/kitty.conf": "etc/xdg/kitty/kitty.conf",
+    "etc/xkb/rules/evdev": "etc/xkb/rules/evdev",
+    "etc/xkb/symbols/omarchy": "etc/xkb/symbols/omarchy",
 }
 
 # The Pi session's helpers are package-owned because they are part of the

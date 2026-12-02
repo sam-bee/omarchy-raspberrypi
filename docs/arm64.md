@@ -154,6 +154,8 @@ The Pi profile should enable the supported upstream window-management bindings, 
 
 Theme switching should follow the normal picker and hooks. Verify that the selected theme, background and terminal palette survive a reload and a controlled restart. If browser-policy integration or an icon theme is unavailable, use the documented fallback and record the package and helper state in private evidence.
 
+The packaged Pi session opens on the still wallpaper. Theme changes use the shell's still-image transition when the optional OWE engine is absent. With OWE available, a matching clip can play when the user switches themes during the session.
+
 Network ownership is a controlled migration. Require a fresh recovery baseline, a private root-owned generated profile, an independent SSH check, a bounded rollback timer and confirmation before removing the previous owner. Keep generated credentials, host addresses and scan results in private evidence. A read-only network-panel scan does not establish that connecting to new networks or toggling the radio is safe.
 
 The pinned `ttfx` ARM recipe is at [`install/arm64/packages/ttfx/PKGBUILD`](../install/arm64/packages/ttfx/PKGBUILD). Build and install it only through a reviewed target-local transaction, then validate the renderer, idle/screensaver path and existing-password unlock. Keep the package policy separate from the desktop source stage. Record package versions, renderer output and protected-state checks in private evidence.

@@ -14,7 +14,7 @@ fi
 # profile, though, so retain the small grim/slurp path used by the base
 # desktop when Omasnap is not installed.
 if omarchy-cmd-present omasnap; then
-  omasnap_args=()
+  omasnap_args=(--notify)
   for arg in "$@"; do
     case "$arg" in
       copy) omasnap_args+=(--copy) ;;
