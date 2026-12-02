@@ -64,6 +64,8 @@ RUNTIME_ROOTS = (
     # provider in this signed runtime transaction even though Hyprland does
     # not pull it in by itself.
     "pipewire",
+    # The desktop's PipeWire data loops use the D-Bus realtime broker.
+    "rtkit",
 )
 PI_BOOT_PACKAGES = ("linux-rpi", "raspberrypi-bootloader")
 GENERIC_BOOT_PACKAGES = ("linux-aarch64", "uboot-raspberrypi")
