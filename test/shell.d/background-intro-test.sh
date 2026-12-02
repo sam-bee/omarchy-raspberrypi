@@ -4,6 +4,9 @@ set -euo pipefail
 
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
+# Exercise the generic defaults even when run inside a packaged Pi session.
+unset OMARCHY_PI_RUNTIME_MODE
+
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
@@ -111,6 +114,16 @@ resolved=$(PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_
 PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" ANIMATIONS=off OMARCHY_SESSION_ID=still-boot "$ROOT/bin/omarchy-theme-bg-boot-intro"
 [[ $(<"$marker") == "still-boot" ]] || fail "with animations off the session is consumed"
 ! grep -q '^owe: intro ' "$command_log" || fail "with animations off no intro plays"
+
+rm "$marker"
+: >"$command_log"
+pi_startup_intro=$(PATH="$command_bin:$PATH" HOME="$intro_home" OMARCHY_PI_RUNTIME_MODE=packaged "$ROOT/bin/omarchy-theme-bg-boot-intro" --resolve-startup)
+[[ -z $pi_startup_intro ]] || fail "Pi login does not ask OWE to prepare a clip"
+PATH="$command_bin:$PATH" HOME="$intro_home" XDG_RUNTIME_DIR="$intro_runtime" COMMAND_LOG="$command_log" \
+  OMARCHY_PI_RUNTIME_MODE=packaged OMARCHY_SESSION_ID=pi-login "$ROOT/bin/omarchy-theme-bg-boot-intro"
+[[ $(<"$marker") == "pi-login" ]] || fail "Pi login marks the session consumed"
+[[ ! -s $command_log ]] || fail "Pi login does not wait for or start OWE"
+pass "Pi login stays on its still wallpaper even with OWE available"
 
 rm "$marker"
 : >"$command_log"

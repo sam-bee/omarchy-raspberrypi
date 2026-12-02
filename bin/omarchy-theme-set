@@ -108,7 +108,7 @@ snapshot_current_background() {
   # cover. Capture the frame already playing instead, when OWE supports it.
   mkdir -p "$BACKGROUND_TRANSITION_CACHE"
   snapshot="$BACKGROUND_TRANSITION_CACHE/previous-$$.ppm"
-  if owe render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
+  if command -v owe >/dev/null && owe render "$(jq -nc --arg path "$snapshot" '{cmd: "snapshot", path: $path}')" >/dev/null 2>&1; then
     echo "$snapshot"
   else
     current_background=$(readlink -f "$CURRENT_BACKGROUND_LINK" 2>/dev/null || true)
@@ -455,6 +455,7 @@ if [[ $THEME_HEADLESS != "1" && $OMARCHY_THEME_SKIP_BACKGROUND != "1" ]]; then
   # switch directly to the durable path in QML, so neither side needs a copy.
   if choose_staged_theme_background; then
     if [[ $PREVIOUS_THEME_NAME != "$THEME_NAME" && ! -f $HOME/.local/state/omarchy/toggles/background-intros-off ]] &&
+      command -v owe >/dev/null &&
       [[ $(hyprctl -j getoption animations:enabled 2>/dev/null | jq -r '.bool') == "true" ]]; then
       THEME_BACKGROUND_INTRO=$(omarchy-theme-bg-boot-intro --resolve-only "$STAGED_THEME_BACKGROUND")
     fi

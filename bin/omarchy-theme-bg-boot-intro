@@ -97,7 +97,7 @@ case ${1:-} in
     exit 0
     ;;
   --resolve-startup)
-    if [[ ! -f $toggle ]] && ! animations_off; then
+    if [[ ${OMARCHY_PI_RUNTIME_MODE:-} != packaged && ! -f $toggle ]] && ! animations_off; then
       resolve_intro || true
     fi
     exit 0
@@ -132,6 +132,12 @@ if [[ $theme_switch == false ]]; then
   mv -f "$marker_staged" "$marker"
   trap - EXIT
   exec 9>&-
+
+  # Preserve immediate desktop startup on the Pi. The engine can still play
+  # intros explicitly requested by theme selection later in the session.
+  if [[ ${OMARCHY_PI_RUNTIME_MODE:-} == packaged ]] || ! command -v owe >/dev/null; then
+    exit 0
+  fi
 fi
 
 selection_current() {

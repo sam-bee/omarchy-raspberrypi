@@ -98,7 +98,7 @@ chmod +x "$commands/omarchy-restart-hyprctl" "$commands/hyprctl" "$commands/omar
 
 set_theme() {
   : >"$log"
-  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:$PATH" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
+  HOME="$home" OMARCHY_PATH="$ROOT" PATH="$commands:$ROOT/bin:${TEST_SYSTEM_PATH:-$PATH}" XDG_RUNTIME_DIR="$test_tmp" TEST_LOG="$log" \
     /bin/bash "$ROOT/bin/omarchy-theme-set" "$1" </dev/null >"$test_tmp/stdout" 2>"$test_tmp/stderr" || fail "theme selection completes" "$(cat "$test_tmp/stderr")"
 }
 wait_command() {
@@ -150,6 +150,20 @@ wait_command '^shell: background setInstant '
 wait_command '^hypr-reload$'
 ! grep -q '^owe: intro ' "$log" || fail "an unavailable renderer falls back to the still"
 pass "unavailable OWE falls back to the selected still image"
+
+mv "$commands/owe" "$commands/owe.disabled"
+mkdir "$test_tmp/no-owe-path"
+for utility in awk base64 basename cat chmod cp cut dirname find flock grep jq ln mkdir mktemp mv readlink rm sed sleep sort stat timeout tr; do
+  ln -s "$(command -v "$utility")" "$test_tmp/no-owe-path/$utility"
+done
+printf '%s\n' "$state/theme/backgrounds/2-road.webp" >"$home/.local/state/omarchy/theme-backgrounds/beta"
+TEST_SYSTEM_PATH="$test_tmp/no-owe-path" set_theme beta
+grep -q '^shell: background themeTransition ' "$log" || fail "without OWE the normal still transition is used"
+! grep -q '^shell: shell prepareThemeIntro ' "$log" || fail "without OWE the intro cover is never requested"
+mv "$commands/owe.disabled" "$commands/owe"
+set_theme alpha
+wait_command '^shell: background setInstant '
+pass "theme switching uses the still animation when OWE is absent"
 
 printf '%s\n' "$state/theme/backgrounds/2-road.webp" >"$home/.local/state/omarchy/theme-backgrounds/beta"
 release="$test_tmp/release"
