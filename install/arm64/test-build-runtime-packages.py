@@ -72,6 +72,9 @@ class RuntimePackageTests(unittest.TestCase):
             "etc/sudoers.d/omarchy": "THIS_MUST_NOT_BE_PACKAGED\n",
             "etc/fastfetch/config.jsonc": "{}\n",
             "etc/profile.d/omarchy.sh": "export OMARCHY_PATH=/usr/share/omarchy\n",
+            "etc/xkb/rules/evdev": "! include %S/evdev\n",
+            "etc/xkb/symbols/omarchy": "Compose option fixture\n",
+            "etc/xkb/symbols/local": "THIS_MUST_NOT_BE_PACKAGED\n",
             "applications/terminal.desktop": "[Desktop Entry]\nName=Terminal\n",
             "applications/Disk Usage.desktop": "[Desktop Entry]\nName=Disk Usage\nIcon=disk-usage\n",
             "applications/icons/terminal.png": "not-a-real-png\n",
@@ -140,6 +143,14 @@ class RuntimePackageTests(unittest.TestCase):
             self.assertIn("etc/skel/.local/share/applications/Disk Usage.desktop", package_owned)
             settings_names = {member.name for member in builder._archive_members(settings)}
             runtime_names = {member.name for member in builder._archive_members(runtime)}
+            for keyboard_path in ("etc/xkb/rules/evdev", "etc/xkb/symbols/omarchy"):
+                self.assertIn(keyboard_path, settings_names)
+                self.assertNotIn(keyboard_path, runtime_names)
+                self.assertEqual(
+                    builder._archive_member_bytes(settings, keyboard_path),
+                    (source / keyboard_path).read_bytes(),
+                )
+            self.assertNotIn("etc/xkb/symbols/local", settings_names)
             self.assertIn("etc/skel/.config/hypr/hyprland.lua", settings_names)
             self.assertEqual(
                 builder._archive_member_bytes(
