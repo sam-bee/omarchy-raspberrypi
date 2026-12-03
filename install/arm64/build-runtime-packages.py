@@ -666,7 +666,16 @@ def _mtree(staging: Path, paths: Iterable[str]) -> bytes:
     return gzip.compress(("\n".join(lines) + "\n").encode(), mtime=0)
 
 
-def _build_archive(staging: Path, archive: Path, spec: PackageSpec, version: str, source_revision: str, paths: set[str]) -> None:
+def _build_archive(
+    staging: Path,
+    archive: Path,
+    spec: PackageSpec,
+    version: str,
+    source_revision: str,
+    paths: set[str],
+    *,
+    compression_level: int,
+) -> None:
     # Keep package metadata inside the archive and out of the package path
     # set.  Pacman and bsdtar both recognize these standard members.
     metadata = staging / ".PKGINFO"
@@ -707,7 +716,7 @@ def _build_archive(staging: Path, archive: Path, spec: PackageSpec, version: str
         with raw_tar.open("wb") as raw:
             with tarfile.open(fileobj=raw, mode="w", format=tarfile.GNU_FORMAT) as stream:
                 add_tree(stream, staging)
-        _run(["zstd", "-q", "-19", "-T0", "-f", "-o", os.fspath(archive), os.fspath(raw_tar)])
+        _run(["zstd", "-q", f"-{compression_level}", "-T0", "-f", "-o", os.fspath(archive), os.fspath(raw_tar)])
     finally:
         raw_tar.unlink(missing_ok=True)
 
@@ -844,9 +853,11 @@ def build_bundle(
     source_sha256: str | None = None,
     signature_dir: Path | None = None,
     channel: str = "stable",
+    fast: bool = False,
 ) -> dict[str, object]:
     """Build a new package bundle and return the pair manifest."""
 
+    compression_level = 3 if fast else 19
     source_text, revision = _validate_source(source, source_revision)
     source = Path(source_text)
     channel = _validate_channel(channel)
@@ -905,7 +916,10 @@ def build_bundle(
                 raise RuntimePackageError(f"package file overlap: {sorted(overlap)[0]}")
             owned.update(paths)
             archive_path = output / f"{name}-{package_version}-{ARCHITECTURE}.pkg.tar.zst"
-            _build_archive(staging, archive_path, PACKAGE_SPECS[name], package_version, revision, paths)
+            _build_archive(
+                staging, archive_path, PACKAGE_SPECS[name], package_version, revision, paths,
+                compression_level=compression_level,
+            )
             row = _make_manifest_row(name, package_version, revision, source_sha256, archive_path)
             if signature_dir is not None:
                 signature_source = signature_dir / (archive_path.name + ".sig")
@@ -1108,6 +1122,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--source-sha256", help="expected SHA-256 of the deterministic Git archive")
     parser.add_argument("--signature-dir", type=Path, help="directory containing caller-provided ARCHIVE.sig files")
     parser.add_argument("--channel", default="stable", help="runtime channel recorded in the packaged marker (default: stable)")
+    parser.add_argument("--fast", action="store_true", help="use zstd level 3 for local builds (default: level 19)")
     parser.add_argument("--check", type=Path, metavar="BUNDLE", help="validate an existing package bundle")
     parser.add_argument("--json", action="store_true", help="print the resulting manifest as JSON")
     return parser
@@ -1136,6 +1151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 source_sha256=args.source_sha256,
                 signature_dir=args.signature_dir,
                 channel=args.channel,
+                fast=args.fast,
             )
     except RuntimePackageError as exc:
         print(f"build-runtime-packages: {exc}", file=sys.stderr)
