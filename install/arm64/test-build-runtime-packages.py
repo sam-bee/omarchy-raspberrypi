@@ -315,6 +315,31 @@ class RuntimePackageTests(unittest.TestCase):
             self.assertTrue(all(record["filename"].endswith(".pkg.tar.zst") for record in manifest["packages"]))
             self.assertEqual(builder.check_bundle(output)["version"], "4.0.0.alpha-1")
 
+    def test_fast_build_preserves_package_contents(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "source"
+            source.mkdir()
+            self.make_source(source)
+            release = root / "release"
+            fast = root / "fast"
+            builder.build_bundle(source, release)
+            subprocess.run(
+                [sys.executable, MODULE_PATH, "build", "--source", source, "--output", fast, "--fast"],
+                check=True,
+                capture_output=True,
+            )
+
+            pair = builder.check_bundle(fast)
+            for row in pair["packages"]:
+                name = row["filename"]
+                with self.subTest(package=name):
+                    self.assertEqual(
+                        subprocess.check_output(["zstd", "-qdc", fast / name]),
+                        subprocess.check_output(["zstd", "-qdc", release / name]),
+                    )
+                    self.assertNotEqual((fast / name).read_bytes(), (release / name).read_bytes())
+
     def test_check_rejects_archive_pair_with_changed_native_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "source"

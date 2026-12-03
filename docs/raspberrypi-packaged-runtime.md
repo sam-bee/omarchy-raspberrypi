@@ -39,6 +39,8 @@ python3 install/arm64/build-runtime-packages.py build \
 python3 install/arm64/build-runtime-packages.py --check /absolute/new-package-bundle
 ```
 
+Add `--fast` to the build command to use zstd level 3 for a local test build. The default uses level 19. Both modes produce identical uncompressed packages and record checksums for their own archives.
+
 Pass both archives to `build-desktop-payload.py` with repeated `--runtime-package` arguments and pass the bundle's `manifest.json` with `--runtime-package-manifest`. The payload builder installs the pair before running `provision-desktop-root.sh --runtime-layout packaged`. The installer selects that layout from the verified desktop manifest. Existing payloads without the runtime declaration continue to use the legacy path.
 
 The package map excludes Pi boot, kernel, network and authentication configuration. Pi session units and helpers are package-owned under `/usr/lib/systemd` and `/usr/libexec/omarchy-pi`. The installer continues to prepare the Pi-native boot chain, encrypted target and recovery access. A fresh target's generated Wi-Fi profile sets NetworkManager's `powersave=2` property, so the setting follows that profile without binding it to a particular radio or MAC address. See [Raspberry Pi network adapter policy](raspberrypi-networking.md) for machine-specific radio selection and persistent local overrides.
